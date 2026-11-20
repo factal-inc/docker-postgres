@@ -89,6 +89,7 @@ ENV PATH=$PATH:/usr/lib/postgresql/$PG_MAJOR/bin
 ## 18.6, repackage 1, pgdg for debian 13, +2.
 ## see https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/
 ENV PG_VERSION=18.6-1.pgdg13+2
+ENV PGVECTOR_VERSION=0.8.7-1.pgdg13+2
 
 RUN set -ex; \
 	\
@@ -157,7 +158,7 @@ RUN set -ex; \
 	apt-get install -y --no-install-recommends \
 		"postgresql-$PG_MAJOR=$PG_VERSION" \
 		"postgresql-client-$PG_MAJOR=$PG_VERSION" \
-		"postgresql-$PG_MAJOR-pgvector" \
+		"postgresql-$PG_MAJOR-pgvector=$PGVECTOR_VERSION" \
 	; \
 # hold the server and client at $PG_VERSION so installs in downstream images (e.g. extensions) can't silently upgrade them
 	apt-mark hold "postgresql-$PG_MAJOR" "postgresql-client-$PG_MAJOR"; \

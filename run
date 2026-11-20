@@ -174,29 +174,11 @@ function remove_18_7_trixie_postgis { # [...docker image rm flags]: removes fact
 }
 
 function buildx_all { # [...docker buildx build flags]: builds multi-arch postgres and postgis images
-  buildx_15_17_trixie_postgres "$@"
-  buildx_15_17_trixie_postgis "$@"
-  buildx_15_19_trixie_postgres "$@"
-  buildx_15_19_trixie_postgis "$@"
-  buildx_15_20_trixie_postgres "$@"
-  buildx_15_20_trixie_postgis "$@"
-  buildx_18_6_trixie_postgres "$@"
-  buildx_18_6_trixie_postgis "$@"
-  buildx_18_7_trixie_postgres "$@"
-  buildx_18_7_trixie_postgis "$@"
-}
-
-function buildx_all_trixie { # [...docker buildx build flags]: builds multi-arch postgres and postgis images
-  buildx_15_17_trixie_postgres "$@"
-  buildx_15_17_trixie_postgis "$@"
-  buildx_15_19_trixie_postgres "$@"
-  buildx_15_19_trixie_postgis "$@"
-  buildx_15_20_trixie_postgres "$@"
-  buildx_15_20_trixie_postgis "$@"
-  buildx_18_6_trixie_postgres "$@"
-  buildx_18_6_trixie_postgis "$@"
-  buildx_18_7_trixie_postgres "$@"
-  buildx_18_7_trixie_postgis "$@"
+  buildx_15_17_trixie_all "$@"
+  buildx_15_19_trixie_all "$@"
+  buildx_15_20_trixie_all "$@"
+  buildx_18_6_trixie_all "$@"
+  buildx_18_7_trixie_all "$@"
 }
 
 function remove_all { # [...docker image rm flags]: removes images

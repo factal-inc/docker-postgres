@@ -87,6 +87,7 @@ ENV PG_MAJOR=15
 ENV PATH=$PATH:/usr/lib/postgresql/$PG_MAJOR/bin
 
 ENV PG_VERSION=15.19-1.pgdg13+2
+ENV PGVECTOR_VERSION=0.8.1-2.pgdg13+1
 
 RUN set -ex; \
 	\
@@ -155,7 +156,7 @@ RUN set -ex; \
 	apt-get install -y --no-install-recommends \
 		"postgresql-$PG_MAJOR=$PG_VERSION" \
 		"postgresql-client-$PG_MAJOR=$PG_VERSION" \
-		"postgresql-$PG_MAJOR-pgvector" \
+		"postgresql-$PG_MAJOR-pgvector=$PGVECTOR_VERSION" \
 	; \
 # hold the server and client at $PG_VERSION so installs in downstream images (e.g. extensions) can't silently upgrade them
 	apt-mark hold "postgresql-$PG_MAJOR" "postgresql-client-$PG_MAJOR"; \

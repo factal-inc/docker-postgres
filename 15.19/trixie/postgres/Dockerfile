@@ -154,7 +154,11 @@ RUN set -ex; \
 	sed -ri 's/#(create_main_cluster) .*$/\1 = false/' /etc/postgresql-common/createcluster.conf; \
 	apt-get install -y --no-install-recommends \
 		"postgresql-$PG_MAJOR=$PG_VERSION" \
+		"postgresql-client-$PG_MAJOR=$PG_VERSION" \
+		"postgresql-$PG_MAJOR-pgvector" \
 	; \
+# hold the server and client at $PG_VERSION so installs in downstream images (e.g. extensions) can't silently upgrade them
+	apt-mark hold "postgresql-$PG_MAJOR" "postgresql-client-$PG_MAJOR"; \
 	\
 	rm -rf /var/lib/apt/lists/*; \
 	\

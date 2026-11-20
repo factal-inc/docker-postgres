@@ -63,6 +63,8 @@ ENV LANG=en_US.utf8
 RUN set -eux; \
 	apt-get update; \
 	apt-get install -y --no-install-recommends \
+# apt-archive.postgresql.org (see below) only serves https
+		ca-certificates \
 		libnss-wrapper \
 		xz-utils \
 		zstd \
@@ -87,6 +89,7 @@ ENV PG_MAJOR=15
 ENV PATH=$PATH:/usr/lib/postgresql/$PG_MAJOR/bin
 
 ENV PG_VERSION=15.17-1.pgdg13+1
+ENV PGVECTOR_VERSION=0.8.1-2.pgdg13+1
 
 RUN set -ex; \
 	\
@@ -95,16 +98,20 @@ RUN set -ex; \
 	\
 	dpkgArch="$(dpkg --print-architecture)"; \
 	aptRepo="[ signed-by=/usr/local/share/keyrings/postgres.gpg.asc ] http://apt.postgresql.org/pub/repos/apt/ trixie-pgdg main $PG_MAJOR"; \
+# 15.17 has dropped out of the main pgdg repo, so also use the archive, which keeps every version ever published
+	archiveRepo="[ signed-by=/usr/local/share/keyrings/postgres.gpg.asc ] https://apt-archive.postgresql.org/pub/repos/apt/ trixie-pgdg-archive main"; \
 	case "$dpkgArch" in \
 		i386 | amd64 | arm64 | ppc64el) \
 # arches officialy built by upstream
 			echo "deb $aptRepo" > /etc/apt/sources.list.d/pgdg.list; \
+			echo "deb $archiveRepo" >> /etc/apt/sources.list.d/pgdg.list; \
 			apt-get update; \
 			;; \
 		*) \
 # we're on an architecture upstream doesn't officially build for
 # let's build binaries from their published source packages
 			echo "deb-src $aptRepo" > /etc/apt/sources.list.d/pgdg.list; \
+			echo "deb-src $archiveRepo" >> /etc/apt/sources.list.d/pgdg.list; \
 			\
 			savedAptMark="$(apt-mark showmanual)"; \
 			\
@@ -154,7 +161,11 @@ RUN set -ex; \
 	sed -ri 's/#(create_main_cluster) .*$/\1 = false/' /etc/postgresql-common/createcluster.conf; \
 	apt-get install -y --no-install-recommends \
 		"postgresql-$PG_MAJOR=$PG_VERSION" \
+		"postgresql-client-$PG_MAJOR=$PG_VERSION" \
+		"postgresql-$PG_MAJOR-pgvector=$PGVECTOR_VERSION" \
 	; \
+# hold the server and client at $PG_VERSION so installs in downstream images (e.g. extensions) can't silently upgrade them
+	apt-mark hold "postgresql-$PG_MAJOR" "postgresql-client-$PG_MAJOR"; \
 	\
 	rm -rf /var/lib/apt/lists/*; \
 	\

@@ -89,7 +89,7 @@ ENV PATH=$PATH:/usr/lib/postgresql/$PG_MAJOR/bin
 ## 18.6, repackage 1, pgdg for debian 13, +2.
 ## see https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/
 ENV PG_VERSION=18.6-1.pgdg13+2
-ENV PGVECTOR_VERSION=0.8.7-1.pgdg13+2
+ENV PGVECTOR_VERSION=0.8.7-1.pgdg13+1
 
 RUN set -ex; \
 	\

@@ -11,12 +11,22 @@ function buildx_15_17_trixie_postgis { # [...docker buildx build flags]: builds 
   docker buildx build --platform linux/arm64/v8,linux/amd64 --tag factalinc/postgis:3-15.17-trixie "$repo_root/15.17/trixie/postgis" "$@"
 }
 
+function buildx_15_17_trixie_all { # [...docker buildx build flags]: builds multi-arch factalinc/postgres:15.17-trixie and factalinc/postgis:3-15.17-trixie images
+  buildx_15_17_trixie_postgres "$@"
+  buildx_15_17_trixie_postgis "$@"
+}
+
 function buildx_15_19_trixie_postgres { # [...docker buildx build flags]: builds multi-arch factalinc/postgres:15.19-trixie image
   docker buildx build --platform linux/arm64/v8,linux/amd64 --tag factalinc/postgres:15.19-trixie "$repo_root/15.19/trixie/postgres" "$@"
 }
 
 function buildx_15_19_trixie_postgis { # [...docker buildx build flags]: builds multi-arch factalinc/postgis:3-15.19-trixie image
   docker buildx build --platform linux/arm64/v8,linux/amd64 --tag factalinc/postgis:3-15.19-trixie "$repo_root/15.19/trixie/postgis" "$@"
+}
+
+function buildx_15_19_trixie_all { # [...docker buildx build flags]: builds multi-arch factalinc/postgres:15.19-trixie and factalinc/postgis:3-15.19-trixie images
+  buildx_15_19_trixie_postgres "$@"
+  buildx_15_19_trixie_postgis "$@"
 }
 
 function buildx_18_6_trixie_postgres { # [...docker buildx build flags]: builds multi-arch factalinc/postgres:18.6-trixie image
@@ -27,12 +37,22 @@ function buildx_18_6_trixie_postgis { # [...docker buildx build flags]: builds m
   docker buildx build --platform linux/arm64/v8,linux/amd64 --tag factalinc/postgis:3-18.6-trixie "$repo_root/18.6/trixie/postgis" "$@"
 }
 
+function buildx_18_6_trixie_all { # [...docker buildx build flags]: builds multi-arch factalinc/postgres:18.6-trixie and factalinc/postgis:3-18.6-trixie images
+  buildx_18_6_trixie_postgres "$@"
+  buildx_18_6_trixie_postgis "$@"
+}
+
 function build_15_17_trixie_postgis { # [...docker buildx build flags]: builds factalinc/postgis:3-15.17-trixie image for only the currect arch
   docker buildx build --tag factalinc/postgis:3-15.17-trixie "$repo_root/15.17/trixie/postgis" "$@"
 }
 
 function build_15_17_trixie_postgres { # [...docker buildx build flags]: builds factalinc/postgres:15.17-trixie image for only the currect arch
   docker buildx build --tag factalinc/postgres:15.17-trixie "$repo_root/15.17/trixie/postgres" "$@"
+}
+
+function build_15_17_trixie_all { # [...docker buildx build flags]: builds factalinc/postgres:15.17-trixie and factalinc/postgis:3-15.17-trixie images for only the currect arch
+  build_15_17_trixie_postgres "$@"
+  build_15_17_trixie_postgis "$@"
 }
 
 function build_15_19_trixie_postgis { # [...docker buildx build flags]: builds factalinc/postgis:3-15.19-trixie image for only the currect arch
@@ -43,12 +63,22 @@ function build_15_19_trixie_postgres { # [...docker buildx build flags]: builds 
   docker buildx build --tag factalinc/postgres:15.19-trixie "$repo_root/15.19/trixie/postgres" "$@"
 }
 
+function build_15_19_trixie_all { # [...docker buildx build flags]: builds factalinc/postgres:15.19-trixie and factalinc/postgis:3-15.19-trixie images for only the currect arch
+  build_15_19_trixie_postgres "$@"
+  build_15_19_trixie_postgis "$@"
+}
+
 function build_18_6_trixie_postgis { # [...docker buildx build flags]: builds factalinc/postgis:3-18.6-trixie image for only the currect arch
   docker buildx build --tag factalinc/postgis:3-18.6-trixie "$repo_root/18.6/trixie/postgis" "$@"
 }
 
 function build_18_6_trixie_postgres { # [...docker buildx build flags]: builds factalinc/postgres:18.6-trixie image for only the currect arch
   docker buildx build --tag factalinc/postgres:18.6-trixie "$repo_root/18.6/trixie/postgres" "$@"
+}
+
+function build_18_6_trixie_all { # [...docker buildx build flags]: builds factalinc/postgres:18.6-trixie and factalinc/postgis:3-18.6-trixie images for only the currect arch
+  build_18_6_trixie_postgres "$@"
+  build_18_6_trixie_postgis "$@"
 }
 
 function remove_15_17_trixie_postgres { # [...docker image rm flags]: removes factalinc/postgres:15.17-trixie image

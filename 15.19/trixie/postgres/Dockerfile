@@ -1,9 +1,9 @@
 #
-# Custom PostgreSQL 11.16 image for Debian Buster (10)
+# Custom PostgreSQL 15.19 image for Debian Trixie (13)
 # Based on https://github.com/docker-library/postgres/blob/74e51d102aede317665f2b4a9b89362135402fe7/11/stretch/Dockerfile
 #
 
-FROM debian:buster-slim
+FROM debian:trixie-slim
 
 RUN set -ex; \
 	if ! command -v gpg > /dev/null; then \
@@ -27,7 +27,7 @@ RUN set -eux; \
 
 # grab gosu for easy step-down from root
 # https://github.com/tianon/gosu/releases
-ENV GOSU_VERSION 1.14
+ENV GOSU_VERSION=1.14
 RUN set -eux; \
 	savedAptMark="$(apt-mark showmanual)"; \
 	apt-get update; \
@@ -58,11 +58,13 @@ RUN set -eux; \
 	fi; \
 	apt-get update; apt-get install -y --no-install-recommends locales; rm -rf /var/lib/apt/lists/*; \
 	localedef -i en_US -c -f UTF-8 -A /usr/share/locale/locale.alias en_US.UTF-8
-ENV LANG en_US.utf8
+ENV LANG=en_US.utf8
 
 RUN set -eux; \
 	apt-get update; \
 	apt-get install -y --no-install-recommends \
+# apt-archive.postgresql.org (see below) only serves https
+		ca-certificates \
 		libnss-wrapper \
 		xz-utils \
 		zstd \
@@ -83,10 +85,11 @@ RUN set -ex; \
 	command -v gpgconf > /dev/null && gpgconf --kill all; \
 	rm -rf "$GNUPGHOME"
 
-ENV PG_MAJOR 11
-ENV PATH $PATH:/usr/lib/postgresql/$PG_MAJOR/bin
+ENV PG_MAJOR=15
+ENV PATH=$PATH:/usr/lib/postgresql/$PG_MAJOR/bin
 
-ENV PG_VERSION 11.16-0+deb10u1
+ENV PG_VERSION=15.19-1.pgdg13+2
+ENV PGVECTOR_VERSION=0.8.6-1.pgdg13+2
 
 RUN set -ex; \
 	\
@@ -94,25 +97,23 @@ RUN set -ex; \
 	export PYTHONDONTWRITEBYTECODE=1; \
 	\
 	dpkgArch="$(dpkg --print-architecture)"; \
-	aptRepo="[ signed-by=/usr/local/share/keyrings/postgres.gpg.asc ] http://apt.postgresql.org/pub/repos/apt/ buster-pgdg main $PG_MAJOR"; \
+	aptRepo="[ signed-by=/usr/local/share/keyrings/postgres.gpg.asc ] http://apt.postgresql.org/pub/repos/apt/ trixie-pgdg main $PG_MAJOR"; \
+# older versions drop out of the main pgdg repo, so also use the archive, which keeps every version ever published
+	archiveRepo="[ signed-by=/usr/local/share/keyrings/postgres.gpg.asc ] https://apt-archive.postgresql.org/pub/repos/apt/ trixie-pgdg-archive main"; \
 	case "$dpkgArch" in \
-		amd64 | i386 | ppc64el | arm64 ) \
+		i386 | amd64 | arm64 | ppc64el) \
 # arches officialy built by upstream
 			echo "deb $aptRepo" > /etc/apt/sources.list.d/pgdg.list; \
+			echo "deb $archiveRepo" >> /etc/apt/sources.list.d/pgdg.list; \
 			apt-get update; \
 			;; \
 		*) \
 # we're on an architecture upstream doesn't officially build for
 # let's build binaries from their published source packages
 			echo "deb-src $aptRepo" > /etc/apt/sources.list.d/pgdg.list; \
+			echo "deb-src $archiveRepo" >> /etc/apt/sources.list.d/pgdg.list; \
 			\
 			savedAptMark="$(apt-mark showmanual)"; \
-			\
-# https://github.com/docker-library/postgres/issues/484 (clang-6.0 required, only available in buster-backports)
-			echo 'deb http://deb.debian.org/debian buster-backports main' >> /etc/apt/sources.list.d/pgdg.list; \
-# ... and thanks to https://salsa.debian.org/postgresql/postgresql/-/commit/e914bb060a9b58dae661f1c3439de5ffe4ba62d0 it doesn't get pulled in automatically any more (but if we install it manually it gets used by the build appropriately 🙈)
-			apt-get update; \
-			apt-get install -y --no-install-recommends clang-6.0; \
 			\
 			tempDir="$(mktemp -d)"; \
 			cd "$tempDir"; \
@@ -160,7 +161,11 @@ RUN set -ex; \
 	sed -ri 's/#(create_main_cluster) .*$/\1 = false/' /etc/postgresql-common/createcluster.conf; \
 	apt-get install -y --no-install-recommends \
 		"postgresql-$PG_MAJOR=$PG_VERSION" \
+		"postgresql-client-$PG_MAJOR=$PG_VERSION" \
+		"postgresql-$PG_MAJOR-pgvector=$PGVECTOR_VERSION" \
 	; \
+# hold the server and client at $PG_VERSION so installs in downstream images (e.g. extensions) can't silently upgrade them
+	apt-mark hold "postgresql-$PG_MAJOR" "postgresql-client-$PG_MAJOR"; \
 	\
 	rm -rf /var/lib/apt/lists/*; \
 	\
@@ -185,7 +190,7 @@ RUN set -eux; \
 
 RUN mkdir -p /var/run/postgresql && chown -R postgres:postgres /var/run/postgresql && chmod 2777 /var/run/postgresql
 
-ENV PGDATA /var/lib/postgresql/data
+ENV PGDATA=/var/lib/postgresql/data
 # this 777 will be replaced by 700 at runtime (allows semi-arbitrary "--user" values)
 RUN mkdir -p "$PGDATA" && chown -R postgres:postgres "$PGDATA" && chmod 777 "$PGDATA"
 VOLUME /var/lib/postgresql/data
